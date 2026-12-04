@@ -41,7 +41,7 @@
             box-shadow: 0 12px 24px rgba(0, 0, 0, 0.1);
         }
 
-        /* 顶部渐变装饰条 (百词斩风格) */
+        /* 顶部渐变装饰条 */
         .card::before {
             content: '';
             position: absolute;
@@ -71,20 +71,6 @@
             object-fit: cover;
             display: block;
             transition: opacity 0.3s ease;
-        }
-
-        /* 当图片加载失败时的占位文字 */
-        .image-placeholder {
-            width: 100%;
-            height: 100%;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            background: linear-gradient(135deg, #fad0c4 0%, #ffd1b3 100%);
-            color: #a05e4a;
-            font-size: 20px;
-            font-weight: 500;
-            letter-spacing: 1px;
         }
 
         /* 单词内容区 */
@@ -133,11 +119,6 @@
             border-radius: 50%;
         }
 
-        .phonetic .speaker-icon:hover {
-            transform: scale(1.1);
-            background: #ffe4ea;
-        }
-
         .phonetic .speaker-icon:active {
             transform: scale(0.95);
         }
@@ -155,17 +136,12 @@
         .example {
             font-size: 18px;
             color: #6b7b8f;
-            text-align: center;
             line-height: 1.6;
             font-style: italic;
-            max-width: 90%;
             margin-bottom: 28px;
             border-left: 3px solid #FF9A8B;
-            padding-left: 16px;
-            text-align: left;
-            align-self: flex-start;
-            background: #fafcff;
             padding: 12px 16px;
+            background: #fafcff;
             border-radius: 16px;
             width: 100%;
             box-sizing: border-box;
@@ -193,20 +169,12 @@
             align-items: center;
             justify-content: center;
             gap: 6px;
-            background: #f0f3f8;
-            color: #4a5b6f;
-            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.02);
         }
 
         .btn-primary {
             background: linear-gradient(135deg, #FF9A8B 0%, #FF6A88 100%);
             color: white;
             box-shadow: 0 8px 18px rgba(255, 106, 136, 0.3);
-        }
-
-        .btn-primary:hover {
-            background: linear-gradient(135deg, #ff8a7a 0%, #ff5a7a 100%);
-            box-shadow: 0 10px 22px rgba(255, 106, 136, 0.4);
         }
 
         .btn:active {
@@ -218,52 +186,16 @@
             color: #3d4e63;
         }
 
-        .btn-secondary:hover {
-            background: #e6ebf2;
-        }
-
         /* 底部小装饰 */
         .hint {
             text-align: center;
             font-size: 13px;
             color: #b3c0d0;
             margin-top: 12px;
-            letter-spacing: 0.5px;
-            font-weight: 400;
             display: flex;
             align-items: center;
             justify-content: center;
             gap: 6px;
-        }
-
-        .hint i {
-            font-style: normal;
-            font-size: 16px;
-        }
-
-        /* 过渡动画 */
-        .fade-out {
-            opacity: 0;
-            transition: opacity 0.2s;
-        }
-
-        /* 响应式调整 */
-        @media (max-width: 420px) {
-            .word {
-                font-size: 40px;
-            }
-            .definition {
-                font-size: 22px;
-            }
-            .example {
-                font-size: 16px;
-            }
-            .image-section {
-                height: 200px;
-            }
-            .word-content {
-                padding: 22px 20px 26px;
-            }
         }
     </style>
 </head>
@@ -271,7 +203,6 @@
     <div class="card" id="wordCard">
         <!-- 图片区 -->
         <div class="image-section" id="imageSection">
-            <!-- 图片由JS动态插入，初始占位 -->
             <div class="image-placeholder" id="imagePlaceholder">📷 加载中…</div>
         </div>
 
@@ -283,7 +214,7 @@
                 <span class="speaker-icon" id="speakBtn" title="朗读单词">🔊</span>
             </div>
             <div class="definition" id="definitionDisplay">意外发现美好事物的运气</div>
-            <div class="example" id="exampleDisplay">“Finding that little café was pure serendipity.”</div>
+            <div class="example" id="exampleDisplay">"Finding that little café was pure serendipity."</div>
 
             <!-- 按钮区域 -->
             <div class="actions">
@@ -297,40 +228,101 @@
     </div>
 
     <script>
-        (function() {
-            // ---------- 词库数据 ----------
-            const words = [
-                {
-                    word: "serendipity",
-                    phonetic: "/ˌserənˈdɪpəti/",
-                    definition: "意外发现美好事物的运气",
-                    example: "“Finding that little café was pure serendipity.”",
-                    image: "https://images.unsplash.com/photo-1534796636912-3b95b3ab5986?w=800&auto=format&fit=crop&q=80&ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80"
-                },
-                {
-                    word: "ephemeral",
-                    phonetic: "/ɪˈfemərəl/",
-                    definition: "短暂的；转瞬即逝的",
-                    example: "“The beauty of cherry blossoms is ephemeral.”",
-                    image: "https://images.unsplash.com/photo-1522748906645-95d8adfd52c7?w=800&auto=format&fit=crop&q=80&ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80"
-                },
-                {
-                    word: "resilience",
-                    phonetic: "/rɪˈzɪliəns/",
-                    definition: "恢复力；韧性",
-                    example: "“She showed great resilience after the setback.”",
-                    image: "https://images.unsplash.com/photo-1508672019048-805c876b67e2?w=800&auto=format&fit=crop&q=80&ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80"
-                },
-                {
-                    word: "solitude",
-                    phonetic: "/ˈsɒlɪtjuːd/",
-                    definition: "独处；孤独",
-                    example: "“He enjoyed the peaceful solitude of the forest.”",
-                    image: "https://images.unsplash.com/photo-1506744038136-46273834b3fb?w=800&auto=format&fit=crop&q=80&ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80"
-                },
-                {
-                    word: "wanderlust",
-                    phonetic: "/ˈwɒndəlʌst/",
-                    definition: "旅行癖；漫游欲",
-                    example: "“Her wanderlust took her to over 30 countries.”",
-                    image: "https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?w=800&auto=format&fit=crop&q=80&ixlib=rb-4.
+        // 词库数据
+        const words = [
+            {
+                word: "serendipity",
+                phonetic: "/ˌserənˈdɪpəti/",
+                definition: "意外发现美好事物的运气",
+                example: "Finding that little café was pure serendipity.",
+                image: "https://images.unsplash.com/photo-1534796636912-3b95b3ab5986?w=800&auto=format&fit=crop&q=80"
+            },
+            {
+                word: "ephemeral",
+                phonetic: "/ɪˈfemərəl/",
+                definition: "短暂的；转瞬即逝的",
+                example: "The beauty of cherry blossoms is ephemeral.",
+                image: "https://images.unsplash.com/photo-1522748906645-95d8adfd52c7?w=800&auto=format&fit=crop&q=80"
+            },
+            {
+                word: "resilience",
+                phonetic: "/rɪˈzɪliəns/",
+                definition: "恢复力；韧性",
+                example: "She showed great resilience after the setback.",
+                image: "https://images.unsplash.com/photo-1508672019048-805c876b67e2?w=800&auto=format&fit=crop&q=80"
+            },
+            {
+                word: "solitude",
+                phonetic: "/ˈsɒlɪtjuːd/",
+                definition: "独处；孤独",
+                example: "He enjoyed the peaceful solitude of the forest.",
+                image: "https://images.unsplash.com/photo-1506744038136-46273834b3fb?w=800&auto=format&fit=crop&q=80"
+            },
+            {
+                word: "wanderlust",
+                phonetic: "/ˈwɒndəlʌst/",
+                definition: "旅行癖；漫游欲",
+                example: "Her wanderlust took her to over 30 countries.",
+                image: "https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?w=800&auto=format&fit=crop&q=80"
+            }
+        ];
+
+        let currentIndex = 0;
+
+        // 获取DOM元素
+        const wordDisplay = document.getElementById('wordDisplay');
+        const phoneticDisplay = document.getElementById('phoneticDisplay');
+        const definitionDisplay = document.getElementById('definitionDisplay');
+        const exampleDisplay = document.getElementById('exampleDisplay');
+        const imageSection = document.getElementById('imageSection');
+        const prevBtn = document.getElementById('prevBtn');
+        const nextBtn = document.getElementById('nextBtn');
+        const speakBtn = document.getElementById('speakBtn');
+
+        // 更新卡片内容
+        function updateCard() {
+            const currentWord = words[currentIndex];
+            
+            wordDisplay.textContent = currentWord.word;
+            phoneticDisplay.textContent = currentWord.phonetic;
+            definitionDisplay.textContent = currentWord.definition;
+            exampleDisplay.textContent = `“${currentWord.example}”`;
+            
+            // 更新图片
+            imageSection.innerHTML = `<div class="image-placeholder">📷 加载中…</div>`;
+            const img = new Image();
+            img.src = currentWord.image;
+            img.onload = () => {
+                imageSection.innerHTML = '';
+                imageSection.appendChild(img);
+            };
+            img.onerror = () => {
+                imageSection.innerHTML = `<div class="image-placeholder">图片加载失败 🖼️</div>`;
+            };
+        }
+
+        // 下一个单词
+        nextBtn.addEventListener('click', () => {
+            currentIndex = (currentIndex + 1) % words.length;
+            updateCard();
+        });
+
+        // 上一个单词
+        prevBtn.addEventListener('click', () => {
+            currentIndex = (currentIndex - 1 + words.length) % words.length;
+            updateCard();
+        });
+
+        // 朗读发音 (调用浏览器内置语音)
+        speakBtn.addEventListener('click', () => {
+            const text = words[currentIndex].word;
+            const utterance = new SpeechSynthesisUtterance(text);
+            utterance.lang = 'en-US'; // 美式发音
+            window.speechSynthesis.speak(utterance);
+        });
+
+        // 初始化
+        updateCard();
+    </script>
+</body>
+</html>
