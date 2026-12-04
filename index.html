@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>百词斩 · 单词卡片</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+        }
+
+        body {
+            background: #f5f7fa;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 16px;
+        }
+
+        /* 卡片容器 */
+        .card {
+            width: 100%;
+            max-width: 400px;
+            background: #ffffff;
+            border-radius: 36px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.08), 0 6px 12px rgba(0, 0, 0, 0.05);
+            overflow: hidden;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .card:active {
+            transform: scale(0.99);
+            box-shadow: 0 12px 24px rgba(0, 0, 0, 0.1);
+        }
+
+        /* 顶部渐变装饰条 (百词斩风格) */
+        .card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 8px;
+            background: linear-gradient(90deg, #FF9A8B 0%, #FF6A88 55%, #FF99AC 100%);
+            z-index: 2;
+        }
+
+        /* 图片区域 */
+        .image-section {
+            width: 100%;
+            height: 240px;
+            background: #eef2f6;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .image-section img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+            transition: opacity 0.3s ease;
+        }
+
+        /* 当图片加载失败时的占位文字 */
+        .image-placeholder {
+            width: 100%;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, #fad0c4 0%, #ffd1b3 100%);
+            color: #a05e4a;
+            font-size: 20px;
+            font-weight: 500;
+            letter-spacing: 1px;
+        }
+
+        /* 单词内容区 */
+        .word-content {
+            padding: 28px 28px 32px;
+            background: #ffffff;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            flex: 1;
+        }
+
+        .word {
+            font-size: 48px;
+            font-weight: 700;
+            color: #1a1e2b;
+            letter-spacing: -0.5px;
+            line-height: 1.2;
+            margin-bottom: 12px;
+            text-align: center;
+            word-break: break-word;
+        }
+
+        .phonetic {
+            font-size: 20px;
+            color: #7c8aa0;
+            font-weight: 400;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 18px;
+            font-family: 'Segoe UI', 'Arial', sans-serif;
+        }
+
+        .phonetic .speaker-icon {
+            font-size: 20px;
+            cursor: pointer;
+            color: #FF6A88;
+            transition: transform 0.2s;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            background: #fff0f3;
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+        }
+
+        .phonetic .speaker-icon:hover {
+            transform: scale(1.1);
+            background: #ffe4ea;
+        }
+
+        .phonetic .speaker-icon:active {
+            transform: scale(0.95);
+        }
+
+        .definition {
+            font-size: 24px;
+            font-weight: 600;
+            color: #2d3a4b;
+            margin-bottom: 20px;
+            text-align: center;
+            line-height: 1.4;
+            padding: 0 4px;
+        }
+
+        .example {
+            font-size: 18px;
+            color: #6b7b8f;
+            text-align: center;
+            line-height: 1.6;
+            font-style: italic;
+            max-width: 90%;
+            margin-bottom: 28px;
+            border-left: 3px solid #FF9A8B;
+            padding-left: 16px;
+            text-align: left;
+            align-self: flex-start;
+            background: #fafcff;
+            padding: 12px 16px;
+            border-radius: 16px;
+            width: 100%;
+            box-sizing: border-box;
+        }
+
+        /* 按钮组 */
+        .actions {
+            display: flex;
+            gap: 12px;
+            width: 100%;
+            margin-top: auto;
+            padding: 0 4px;
+        }
+
+        .btn {
+            flex: 1;
+            padding: 16px 0;
+            border: none;
+            border-radius: 40px;
+            font-size: 18px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            background: #f0f3f8;
+            color: #4a5b6f;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.02);
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #FF9A8B 0%, #FF6A88 100%);
+            color: white;
+            box-shadow: 0 8px 18px rgba(255, 106, 136, 0.3);
+        }
+
+        .btn-primary:hover {
+            background: linear-gradient(135deg, #ff8a7a 0%, #ff5a7a 100%);
+            box-shadow: 0 10px 22px rgba(255, 106, 136, 0.4);
+        }
+
+        .btn:active {
+            transform: scale(0.96);
+        }
+
+        .btn-secondary {
+            background: #f0f3f8;
+            color: #3d4e63;
+        }
+
+        .btn-secondary:hover {
+            background: #e6ebf2;
+        }
+
+        /* 底部小装饰 */
+        .hint {
+            text-align: center;
+            font-size: 13px;
+            color: #b3c0d0;
+            margin-top: 12px;
+            letter-spacing: 0.5px;
+            font-weight: 400;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+        }
+
+        .hint i {
+            font-style: normal;
+            font-size: 16px;
+        }
+
+        /* 过渡动画 */
+        .fade-out {
+            opacity: 0;
+            transition: opacity 0.2s;
+        }
+
+        /* 响应式调整 */
+        @media (max-width: 420px) {
+            .word {
+                font-size: 40px;
+            }
+            .definition {
+                font-size: 22px;
+            }
+            .example {
+                font-size: 16px;
+            }
+            .image-section {
+                height: 200px;
+            }
+            .word-content {
+                padding: 22px 20px 26px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="card" id="wordCard">
+        <!-- 图片区 -->
+        <div class="image-section" id="imageSection">
+            <!-- 图片由JS动态插入，初始占位 -->
+            <div class="image-placeholder" id="imagePlaceholder">📷 加载中…</div>
+        </div>
+
+        <!-- 单词内容 -->
+        <div class="word-content">
+            <div class="word" id="wordDisplay">serendipity</div>
+            <div class="phonetic">
+                <span id="phoneticDisplay">/ˌserənˈdɪpəti/</span>
+                <span class="speaker-icon" id="speakBtn" title="朗读单词">🔊</span>
+            </div>
+            <div class="definition" id="definitionDisplay">意外发现美好事物的运气</div>
+            <div class="example" id="exampleDisplay">“Finding that little café was pure serendipity.”</div>
+
+            <!-- 按钮区域 -->
+            <div class="actions">
+                <button class="btn btn-secondary" id="prevBtn">◀ 上一个</button>
+                <button class="btn btn-primary" id="nextBtn">下一个 ▶</button>
+            </div>
+            <div class="hint">
+                <i>💡</i> 点击“下一个”继续学习
+            </div>
+        </div>
+    </div>
+
+    <script>
+        (function() {
+            // ---------- 词库数据 ----------
+            const words = [
+                {
+                    word: "serendipity",
+                    phonetic: "/ˌserənˈdɪpəti/",
+                    definition: "意外发现美好事物的运气",
+                    example: "“Finding that little café was pure serendipity.”",
+                    image: "https://images.unsplash.com/photo-1534796636912-3b95b3ab5986?w=800&auto=format&fit=crop&q=80&ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80"
+                },
+                {
+                    word: "ephemeral",
+                    phonetic: "/ɪˈfemərəl/",
+                    definition: "短暂的；转瞬即逝的",
+                    example: "“The beauty of cherry blossoms is ephemeral.”",
+                    image: "https://images.unsplash.com/photo-1522748906645-95d8adfd52c7?w=800&auto=format&fit=crop&q=80&ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80"
+                },
+                {
+                    word: "resilience",
+                    phonetic: "/rɪˈzɪliəns/",
+                    definition: "恢复力；韧性",
+                    example: "“She showed great resilience after the setback.”",
+                    image: "https://images.unsplash.com/photo-1508672019048-805c876b67e2?w=800&auto=format&fit=crop&q=80&ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80"
+                },
+                {
+                    word: "solitude",
+                    phonetic: "/ˈsɒlɪtjuːd/",
+                    definition: "独处；孤独",
+                    example: "“He enjoyed the peaceful solitude of the forest.”",
+                    image: "https://images.unsplash.com/photo-1506744038136-46273834b3fb?w=800&auto=format&fit=crop&q=80&ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80"
+                },
+                {
+                    word: "wanderlust",
+                    phonetic: "/ˈwɒndəlʌst/",
+                    definition: "旅行癖；漫游欲",
+                    example: "“Her wanderlust took her to over 30 countries.”",
+                    image: "https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?w=800&auto=format&fit=crop&q=80&ixlib=rb-4.
